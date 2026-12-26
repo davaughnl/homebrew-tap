@@ -1,0 +1,22 @@
+name: install
+on:
+  push:
+    paths: ["Formula/**", ".github/workflows/**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  brew:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Install and run
+        run: |
+          [ -x /home/linuxbrew/.linuxbrew/bin/brew ] && eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+          brew install davaughnl/tap/serane
+          serane --version
+          serane --help | head -20
+          brew test davaughnl/tap/serane
